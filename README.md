@@ -101,3 +101,5 @@ Developed as a Frontend Development Project.
 ## Project Status
 
 Completed core weather application features and testing.
+# sapphire-weather-app
+A responsive weather application built using React and Material UI.
