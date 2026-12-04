@@ -4,18 +4,23 @@ import React, { useState } from "react";
 import {
   Card,
   CardContent,
-  CardMedia,
   Typography,
   Button,
   Stack
 } from "@mui/material";
 
+// Material UI Weather Icons
+import WbSunnyIcon from "@mui/icons-material/WbSunny";
 import AcUnitIcon from "@mui/icons-material/AcUnit";
+import ThunderstormIcon from "@mui/icons-material/Thunderstorm";
+import CloudIcon from "@mui/icons-material/Cloud";
+import WaterDropIcon from "@mui/icons-material/WaterDrop";
+import AirIcon from "@mui/icons-material/Air";
 
 function InfoBox({ weather }) {
   const [unit, setUnit] = useState("C");
 
-  // Convert Celsius to Fahrenheit
+  // Celsius and Fahrenheit conversion
   const temperature =
     unit === "C"
       ? weather.temperature
@@ -33,8 +38,28 @@ function InfoBox({ weather }) {
 
   const symbol = unit === "C" ? "°C" : "°F";
 
-  // Check freezing temperature using Celsius
+  // Weather conditions
+  const description = weather.description.toLowerCase();
+
   const isFreezing = weather.temperature <= 0;
+  const isSunny = description.includes("clear");
+
+  const isThunderstorm =
+    description.includes("thunderstorm");
+
+  const isRain =
+    description.includes("rain") ||
+    description.includes("drizzle");
+
+  const isSnow = description.includes("snow");
+
+  const isCloudy = description.includes("cloud");
+
+  const isAirCondition =
+    description.includes("smoke") ||
+    description.includes("haze") ||
+    description.includes("mist") ||
+    description.includes("fog");
 
   // Temperature text color
   const temperatureColor = isFreezing
@@ -46,23 +71,42 @@ function InfoBox({ weather }) {
     : "black";
 
   // Dynamic background
-  const description = weather.description.toLowerCase();
-
   const backgroundColor = isFreezing
     ? "#D6F0FF"
-    : description.includes("clear")
+    : isSunny
     ? "#FFF3CD"
-    : description.includes("cloud")
-    ? "#E9ECEF"
-    : description.includes("rain")
+    : isThunderstorm
+    ? "#D5DCE5"
+    : isRain
     ? "#DCEEFF"
-    : description.includes("snow")
+    : isSnow
     ? "#EAF7FF"
-    : description.includes("mist") ||
-      description.includes("haze") ||
-      description.includes("fog")
+    : isAirCondition
     ? "#E0E7EF"
+    : isCloudy
+    ? "#E9ECEF"
     : "#F5F5F5";
+
+  // Dynamic Material UI weather icon
+  let WeatherIcon = CloudIcon;
+  let iconColor = "#78909C";
+
+  if (isFreezing || isSnow) {
+    WeatherIcon = AcUnitIcon;
+    iconColor = "#1565C0";
+  } else if (isThunderstorm) {
+    WeatherIcon = ThunderstormIcon;
+    iconColor = "#546E7A";
+  } else if (isSunny) {
+    WeatherIcon = WbSunnyIcon;
+    iconColor = "#FFB300";
+  } else if (isRain) {
+    WeatherIcon = WaterDropIcon;
+    iconColor = "#1976D2";
+  } else if (isAirCondition) {
+    WeatherIcon = AirIcon;
+    iconColor = "#607D8B";
+  }
 
   return (
     <Card
@@ -76,36 +120,31 @@ function InfoBox({ weather }) {
         transition: "background-color 0.3s ease"
       }}
     >
-      {/* Winter Snowflake Icon */}
+      {/* Freezing Weather Message */}
       {isFreezing && (
         <Stack alignItems="center" sx={{ pt: 2 }}>
-          <AcUnitIcon
-            sx={{ fontSize: 55, color: "#1565C0" }}
-          />
-          <Typography color="primary" fontWeight="bold">
+          <Typography
+            color="primary"
+            fontWeight="bold"
+          >
             Freezing Weather!
           </Typography>
         </Stack>
       )}
 
-      {/* Weather Icon */}
-      {weather.icon && (
-        <CardMedia
-          component="img"
-          image={`https://openweathermap.org/img/wn/${weather.icon}@2x.png`}
-          alt={weather.description}
+      {/* Dynamic Weather Icon */}
+      <Stack alignItems="center" sx={{ pt: 2 }}>
+        <WeatherIcon
           sx={{
-            width: 120,
-            height: 120,
-            objectFit: "contain",
-            margin: "auto"
+            fontSize: 85,
+            color: iconColor
           }}
         />
-      )}
+      </Stack>
 
       <CardContent sx={{ textAlign: "center" }}>
 
-        {/* City */}
+        {/* City and Country */}
         <Typography variant="h5" gutterBottom>
           {weather.city}, {weather.country}
         </Typography>
@@ -126,7 +165,7 @@ function InfoBox({ weather }) {
           {weather.description}
         </Typography>
 
-        {/* Temperature Unit Buttons */}
+        {/* Celsius and Fahrenheit Buttons */}
         <Stack
           direction="row"
           spacing={2}
@@ -171,3 +210,4 @@ function InfoBox({ weather }) {
 }
 
 export default InfoBox;
+
